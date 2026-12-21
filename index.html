@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Saver</title>
+<meta name="description" content="A simple, private budget and savings app. Log spending in two taps, see what's safe to spend, and grow your savings goals.">
+<meta name="theme-color" content="#e7e4df" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Saver">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;--bg:#e7e4df;--pan:#fff;--ink:#121110;--mut:#5d5852;--line:#d6d1ca;--acc:#c8371e;--good:#1e6a3a;--soft:#f2efeb;--onacc:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#171513;--pan:#221f1c;--ink:#f1ede8;--mut:#a59e95;--line:#38332e;--acc:#ec5a3f;--good:#5fc988;--soft:#2b2723;--onacc:#fff}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:800;letter-spacing:-.01em}h2{font-size:22px}h3{font-size:17px;font-weight:700}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:12px;padding:0 16px;font-weight:700;touch-action:manipulation}
+button:disabled{opacity:.4}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{font-size:16px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;width:100%}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.pan{background:var(--pan);border-radius:20px;padding:20px;margin-top:14px}
+.mut{color:var(--mut)}.small{font-size:14px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.btn{background:var(--ink);color:var(--bg)}.btn.acc{background:var(--acc);color:var(--onacc)}.btn.good{background:var(--good);color:var(--bg)}.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.big{min-height:56px;width:100%;font-size:17px}
+.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+label.f{display:grid;gap:6px;font-size:14px;color:var(--mut);font-weight:600}
+.form2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips button{background:var(--soft);border:2px solid transparent;font-weight:600;font-size:15px;padding:0 14px}
+.chips button[aria-pressed=true]{border-color:var(--ink);background:var(--pan)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-top:20px;padding-bottom:4px}
+.banner{border-radius:16px;padding:14px 16px;margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--ink);color:var(--bg)}
+.banner span{flex:1 1 200px;font-size:15px}.banner .btn{background:var(--acc);color:var(--onacc)}
+.banner .x{color:var(--bg);opacity:.7;padding:0 10px}
+</style>
+<header class="wrap top">
+  <h1 id="hello" style="font-size:clamp(30px,8vw,42px)">Hi there</h1>
+  <p class="mut" id="sub"></p>
+  <div class="banner" id="bkBanner" hidden><span>It's been a while since your last backup. It takes 5 seconds and keeps your history safe.</span><button class="btn" data-act="backup">Back up now</button><button class="x" data-act="hideBk" aria-label="Not now">✕</button></div>
+  <div class="banner" id="instBanner" hidden><span>Install Saver so it opens like a normal app.</span><button class="btn" data-act="install">Install</button></div>
+</header>
+
+<style>
+.hero .big{font-size:clamp(46px,13vw,72px);font-weight:800;line-height:1;letter-spacing:-.03em;margin:6px 0 6px}
+.hero .big.neg{color:var(--acc)}
+.today{display:inline-block;background:var(--soft);border-radius:999px;padding:6px 14px;font-size:15px}
+.flow{display:flex;height:30px;border-radius:9px;overflow:hidden;margin:18px 0 10px;background:var(--soft)}
+.flow i{display:block;height:100%}
+.leg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;font-size:14px}
+.leg b{display:block;font-size:18px}
+.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c);border:1px solid var(--line)}
+.savebar{height:14px;border-radius:7px;background:var(--soft);overflow:hidden;margin:8px 0 4px}
+.savebar i{display:block;height:100%;background:var(--good);border-radius:7px;transition:width .6s}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.quick button{min-height:58px;font-size:15px;padding:0 8px}
+.again button{background:var(--soft);font-weight:600;font-size:14px;min-height:40px;border-radius:999px}
+.again b{font-weight:800}
+</style>
+<main class="wrap">
+<section id="v-today">
+  <div class="pan hero">
+    <div class="mut small" id="leftLbl">Left to spend this month</div>
+    <div class="big num" id="left">$0</div>
+    <div class="today" id="perDay"></div>
+    <div class="flow" id="flow" aria-hidden="true"></div>
+    <div class="leg" id="leg"></div>
+    <div style="margin-top:20px"><div class="row small"><b>Saved this month</b><span class="sp"></span><span id="savTxt" class="num"></span></div>
+    <div class="savebar"><i id="savBar" style="width:0"></i></div><div class="small mut" id="savNote"></div></div>
+    <div class="quick"><button class="btn acc" data-add="exp">− Spent</button><button class="btn good" data-add="save">+ Saved</button><button class="btn ghost" data-add="inc">+ Extra money</button></div>
+    <div id="againWrap" hidden><p class="small mut" style="margin-top:16px">Again? One tap:</p><div class="chips again" id="again"></div></div>
+  </div>
+
+<style>
+.cat{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;font-size:15px}
+.cat .bar{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.cat .bar i{display:block;height:100%;background:var(--ink);border-radius:6px}
+.cat.over .bar i{background:var(--acc)}.cat.over .amt{color:var(--acc);font-weight:700}
+.cat .amt{font-size:14px;text-align:end;white-space:nowrap}
+.ins{margin:0;padding:0;list-style:none}.ins li{padding:11px 0;border-top:1px solid var(--line)}.ins li:first-child{border:0}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.badge{border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--mut)}
+.badge.on{border-color:var(--good);background:var(--good);color:var(--bg);font-weight:700}
+</style>
+  <div class="pan"><div class="row"><h2>This month by category</h2><span class="sp"></span><span class="small mut">spent / budget</span></div><div id="cats" style="margin-top:10px"></div></div>
+  <div class="pan"><h2>How you're doing</h2><ul class="ins" id="ins" style="margin-top:8px"></ul></div>
+  <div class="pan"><h2>Milestones</h2><div class="badges" id="badges"></div></div>
+</section>
+
+<style>
+.goal{padding:16px 0;border-top:1px solid var(--line)}.goal:first-child{border:0;padding-top:4px}
+.goal .gbar{height:22px;border-radius:8px;background:var(--soft);overflow:hidden;margin:10px 0 8px}
+.goal .gbar i{display:block;height:100%;background:var(--good);transition:width .6s}
+.goal .big2{font-size:28px;font-weight:800}
+</style>
+<section id="v-goals" hidden>
+  <div class="pan"><h2>Savings goals</h2><p class="mut small" style="margin:6px 0 10px">Every time you tap “+ Saved”, the money goes into one of these.</p><div id="goals"></div></div>
+  <div class="pan"><h3>New goal</h3>
+    <form id="goalForm" class="form2">
+      <label class="f">What for?<input id="gName" placeholder="New phone" required maxlength="40"></label>
+      <label class="f">How much?<input id="gTarget" inputmode="decimal" placeholder="1200" required></label>
+      <label class="f">Already have<input id="gSaved" inputmode="decimal" placeholder="0"></label>
+      <label class="f">By when? (optional)<input id="gDate" type="month"></label>
+      <button class="btn" style="align-self:end;min-height:48px">Add goal</button>
+    </form></div>
+</section>
+
+<style>
+.mnav{display:flex;align-items:center;gap:8px}
+.trend{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;height:170px;margin-top:14px}
+.trend .col{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;height:100%;text-align:center;font-size:13px;color:var(--mut)}
+.trend .bars{display:flex;gap:3px;align-items:flex-end;height:130px;justify-content:center}
+.trend .bars i{width:42%;max-width:26px;border-radius:5px 5px 0 0;background:var(--ink);min-height:2px}.trend .bars i.s{background:var(--good)}
+.trend .cur{color:var(--ink);font-weight:800}
+.sum3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.sum3 div{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13px}.sum3 b{display:block;font-size:19px}
+.day{margin-top:16px}.day h3{font-size:14px;color:var(--mut);font-weight:700;margin-bottom:2px}
+.tx{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line);width:100%;text-align:start;border-radius:0;font-weight:400;min-height:52px}
+.tx .n{font-size:13px;color:var(--mut);overflow-wrap:anywhere}.tx .a{font-weight:800;white-space:nowrap}
+.tx .a.s{color:var(--good)}
+</style>
+<section id="v-history" hidden>
+  <div class="pan">
+    <div class="row"><h2>Last 6 months</h2><span class="sp"></span><span class="small"><b style="color:var(--good)">■</b> saved &nbsp;<b>■</b> spent</span></div>
+    <div class="trend" id="trend"></div>
+  </div>
+  <div class="pan">
+    <div class="mnav"><button class="btn ghost" data-act="prevM" aria-label="Previous month">‹</button><h2 id="mName" class="sp" style="text-align:center">Month</h2><button class="btn ghost" data-act="nextM" id="nextM" aria-label="Next month">›</button></div>
+    <div class="sum3" id="sum3"></div>
+    <p class="small mut" style="margin-top:12px">Tap anything to change or delete it.</p>
+    <div id="txs"></div>
+  </div>
+</section>
+
+<style>
+.bill,.catrow{display:grid;grid-template-columns:minmax(0,1fr) 7em 44px;gap:8px;margin-top:8px}
+.alloc{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:14px}
+.alloc.bad{background:var(--acc);color:var(--onacc)}
+.tips p{margin-top:10px}
+.del{color:var(--mut);font-size:18px;padding:0}
+</style>
+<section id="v-plan" hidden>
+  <div class="pan"><h2>Your plan</h2>
+    <div class="form2">
+      <label class="f">First name<input id="pName" maxlength="30" autocomplete="given-name"></label>
+      <label class="f">Each paycheque (after tax)<input id="pPay" inputmode="decimal"></label>
+      <label class="f">I get paid<select id="pFreq"><option value="w">Every week</option><option value="b">Every 2 weeks</option><option value="s">Twice a month</option><option value="m">Once a month</option></select></label>
+      <label class="f">Save every month<input id="pSave" inputmode="decimal"></label>
+    </div>
+    <p class="small" id="pPct" style="margin-top:12px"></p>
+  </div>
+  <div class="pan"><h3>Monthly bills</h3><p class="small mut" style="margin-top:4px">Things that come out every month no matter what, like car insurance, a car payment, phone and subscriptions.</p>
+    <div id="bills"></div><button class="btn ghost" data-act="addBill" style="margin-top:10px">+ Add a bill</button></div>
+  <div class="pan"><h3>Spending budgets</h3><p class="small mut" style="margin-top:4px">How to split what's left after bills and savings. Rename, remove or add your own categories.</p>
+    <div id="buds"></div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" data-act="addCat">+ Add category</button><button class="btn ghost" data-act="autoSplit">Split it for me</button></div>
+    <div class="alloc" id="alloc"></div></div>
+  <div class="pan tips"><h3>Easy ways to save more</h3>
+    <p><b>Pay yourself first.</b> On payday, move your savings into a separate savings account straight away (or set up an automatic transfer at your bank), then log it here with “+ Saved”.</p>
+    <p><b>No rent is your superpower.</b> Living at home is the easiest time in life to save a big chunk. Even a few years of it can set you up for a long time.</p>
+    <p><b>Give the car its own fund.</b> Tires, oil changes and repairs always show up eventually. A little each month means they never wreck a month.</p>
+    <p><b>Watch the small stuff.</b> Coffee, bubble tea and delivery add up quietly. Log them anyway. Seeing the total is usually enough.</p>
+    <p><b>Wait 48 hours.</b> For anything you want that's over $50, wait two days. If you still want it, go for it.</p>
+  </div>
+  <div class="pan"><h3>Backup</h3><p class="small" style="margin:6px 0 10px">Everything stays private on this phone. Nothing is sent anywhere. Save a backup now and then so you never lose your history, for example if you get a new phone.</p>
+    <p class="small mut" id="bkWhen"></p>
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="backup">Save backup</button><button class="btn ghost" data-act="restore">Restore backup</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div>
+    <div class="row" style="margin-top:22px"><span class="sp"></span><button class="btn ghost" data-act="wipe" id="wipe" style="color:var(--acc)">Erase everything</button></div>
+  </div>
+  <p class="small mut" style="text-align:center;margin:18px 0">Saver · works offline · your data never leaves this device</p>
+</section>
+</main>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--pan);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:6px 8px}
+nav.tabs a{display:grid;place-items:center;min-height:50px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:700;border-radius:12px}
+nav.tabs a[aria-current]{color:var(--ink);background:var(--soft)}
+nav.tabs .plus{width:60px;height:60px;border-radius:50%;background:var(--acc);color:var(--onacc);font-size:34px;line-height:1;margin:-28px auto 0;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--pan);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:94vh;overflow:auto;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(min-width:620px){.ov{align-items:center}.sheet{border-radius:24px}}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{font-size:15px;padding:0 6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.amtIn{font-size:46px;font-weight:800;text-align:center;border:0;background:none;min-height:76px;margin:8px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:flex;gap:6px;align-items:center;z-index:10;width:max-content;max-width:calc(100% - 32px)}
+.toast button{color:var(--bg);text-decoration:underline}
+.full{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;padding:calc(env(safe-area-inset-top) + 20px) 0 calc(env(safe-area-inset-bottom) + 20px)}
+.full .wrap{max-width:520px;min-height:100%;display:flex;flex-direction:column}
+.steps{display:flex;gap:6px;margin-bottom:28px}.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--acc)}
+.full h1{font-size:clamp(30px,8vw,40px);margin-bottom:10px}
+.full .lead{font-size:17px;color:var(--mut);margin-bottom:20px}
+.full .foot{margin-top:auto;padding-top:24px;display:grid;gap:10px}
+.howto{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.howto li{counter-increment:s;background:var(--pan);border-radius:16px;padding:14px 16px 14px 56px;position:relative;font-size:17px}
+.howto li::before{content:counter(s);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;font-weight:800}
+.shareic{display:inline-block;vertical-align:-4px}
+.bigsum{background:var(--pan);border-radius:18px;padding:18px;display:grid;gap:12px;font-size:16px}
+.bigsum b{font-size:26px;display:block}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
+</style>
+<nav class="tabs" aria-label="Sections"><div class="wrap">
+  <a href="#today">Today</a><a href="#goals">Goals</a><button class="plus" data-add="exp" aria-label="Log spending">+</button><a href="#history">History</a><a href="#plan">Plan</a>
+</div></nav>
+
+<div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" id="sheet"></div></div>
+<div class="full" id="full" hidden></div>
+<div class="toast" id="toast" hidden role="status"><span id="toastTxt"></span><button data-act="undo" id="undoBtn">Undo</button></div>
+<canvas id="fx" hidden></canvas>
+
+<script src="app.js"></script>
+</body>
+</html>
